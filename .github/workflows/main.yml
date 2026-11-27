@@ -1,0 +1,51 @@
+name: Build and publish Critic AVG for Emby
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  PLUGIN_VERSION: "1.0.0" # increase for each new release
+  EMBY_SDK: "4.9.1.90"    # must be the same as, or older than, your Emby Server version
+
+jobs:
+  build:
+    name: Build and publish
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Compile
+        run: >
+          dotnet build Emby.Plugin.CriticAvg/Emby.Plugin.CriticAvg.csproj
+          -c Release -o out
+          -p:Version=${{ env.PLUGIN_VERSION }}
+          -p:EmbySdkVersion=${{ env.EMBY_SDK }}
+
+      - name: Package
+        run: |
+          mkdir -p dist
+          cp out/Emby.Plugin.CriticAvg.dll dist/
+          (cd dist && zip -q "criticavg-emby_${PLUGIN_VERSION}.zip" Emby.Plugin.CriticAvg.dll)
+          ls -l dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: criticavg-emby-${{ env.PLUGIN_VERSION }}
+          path: dist/Emby.Plugin.CriticAvg.dll
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v${PLUGIN_VERSION}"
+          gh release delete "$TAG" --yes --cleanup-tag || true
+          gh release create "$TAG" dist/Emby.Plugin.CriticAvg.dll "dist/criticavg-emby_${PLUGIN_VERSION}.zip" \
+            --title "Critic AVG for Emby ${PLUGIN_VERSION}" \
+            --notes "For Emby Server 4.9.1 or newer (built with Emby SDK ${EMBY_SDK}). Copy Emby.Plugin.CriticAvg.dll into the Emby plugins folder, then restart Emby."
