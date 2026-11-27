@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Emby plugins are .NET Standard 2.0 libraries.
+    The Emby SDK version must be the same as, or older than, the Emby Server version.
+    4.9.1.90 (stable) loads on Emby Server 4.9.1 and newer, including 4.10.
+  -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <RootNamespace>Emby.Plugin.CriticAvg</RootNamespace>
+    <AssemblyName>Emby.Plugin.CriticAvg</AssemblyName>
+    <Version Condition="'$(Version)' == ''">1.0.0</Version>
+    <AssemblyVersion>$(Version).0</AssemblyVersion>
+    <FileVersion>$(Version).0</FileVersion>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <EmbySdkVersion Condition="'$(EmbySdkVersion)' == ''">4.9.1.90</EmbySdkVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MediaBrowser.Server.Core" Version="$(EmbySdkVersion)">
+      <ExcludeAssets>runtime</ExcludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Remove="thumb.png" />
+    <EmbeddedResource Include="thumb.png" />
+  </ItemGroup>
+
+</Project>
