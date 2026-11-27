@@ -21,6 +21,10 @@
     <PackageReference Include="MediaBrowser.Server.Core" Version="$(EmbySdkVersion)">
       <ExcludeAssets>runtime</ExcludeAssets>
     </PackageReference>
+    <!-- Emby's logger has ReadOnlyMemory<char> overloads; .NET Standard 2.0 needs this to compile. Emby provides it at runtime. -->
+    <PackageReference Include="System.Memory" Version="4.5.5">
+      <ExcludeAssets>runtime</ExcludeAssets>
+    </PackageReference>
   </ItemGroup>
 
   <ItemGroup>
