@@ -71,7 +71,7 @@ namespace Emby.Plugin.CriticAvg
             var options = plugin.Options;
             if (string.IsNullOrWhiteSpace(options.ServerUrl))
             {
-                _logger.Warn("Critic AVG: no server address set. Open Plugins → Critic AVG → Settings and enter it.");
+                _logger.Warn("Critic AVG: {0}", "no server address set. Open Plugins → Critic AVG → Settings and enter it.");
                 return;
             }
 
